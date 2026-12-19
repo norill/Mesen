@@ -164,4 +164,5 @@ const vector<string> ExpansionPortDeviceNames = {
 	"BandaiHyperShot",
 	"AsciiTurboFile",
 	"BattleBox",
+	"EightPlayerAdapter",
 };

@@ -65,12 +65,12 @@ public:
 
 		if(addr == 0x4016) {
 			uint8_t output = _stateBuffer4016 & 0x01;
-			_stateBuffer4016 >>= 1;
+			_stateBuffer4016 = (_stateBuffer4016 >> 1) | 0x80000000;
 			return output;
 		}
 		if(addr == 0x4017) {
 			uint8_t output = _stateBuffer4017 & 0x01;
-			_stateBuffer4017 >>= 1;
+			_stateBuffer4017 = (_stateBuffer4017 >> 1) | 0x80000000;
 			return output;
 		}
 

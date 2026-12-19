@@ -905,8 +905,7 @@ extern "C" {
 						case ExpansionPortDevice::EightPlayerAdapter: device = DEVICE_EIGHTPLAYERADAPTER; break;
 						default: return;
 					}
-				}
-		 else {
+				} else {
 					device = DEVICE_GAMEPAD;
 				}
 			}

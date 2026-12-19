@@ -906,6 +906,9 @@ extern "C" {
 						default: return;
 					}
 				}
+		 else {
+					device = DEVICE_GAMEPAD;
+				}
 			}
 
 			if(device == DEVICE_GAMEPAD || device == DEVICE_SNESGAMEPAD || device == DEVICE_EIGHTPLAYERADAPTER) {

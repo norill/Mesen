@@ -11,7 +11,7 @@ class LibretroKeyManager : public IKeyManager
 private:
 	std::shared_ptr<Console> _console;
 	retro_input_state_t _getInputState = nullptr;
-	int16_t _joypadButtons[5] = { };
+	int16_t _joypadButtons[8] = { };
 	retro_input_poll_t _pollInput = nullptr;
 	bool _mouseButtons[3] = { false, false, false };
 	bool _supportsInputBitmasks = false;
@@ -85,7 +85,7 @@ public:
 			KeyManager::SetMouseMovement(dx, dy);
 
 			if (_supportsInputBitmasks)
-				for (int16_t port = 0; port < 5; port++)
+				for (int16_t port = 0; port < 8; port++)
 					_joypadButtons[port] = _getInputState(port, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_MASK);
 			
 			_mouseButtons[(int)MouseButton::LeftButton] = _getInputState(0, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_LEFT) != 0;

@@ -6,7 +6,7 @@
 class EightPlayerAdapter : public BaseControlDevice
 {
 private:
-	vector<shared_ptr<StandardController>> _controllers;
+	vector<std::shared_ptr<StandardController>> _controllers;
 	uint32_t _stateBuffer4016 = 0;
 	uint32_t _stateBuffer4017 = 0;
 
@@ -50,10 +50,10 @@ protected:
 	}
 
 public:
-	EightPlayerAdapter(shared_ptr<Console> console) : BaseControlDevice(console, BaseControlDevice::ExpDevicePort)
+	EightPlayerAdapter(std::shared_ptr<Console> console) : BaseControlDevice(console, BaseControlDevice::ExpDevicePort)
 	{
 		for(uint8_t i = 0; i < 8; i++) {
-			_controllers.push_back(shared_ptr<StandardController>(
+			_controllers.push_back(std::shared_ptr<StandardController>(
 				new StandardController(console, i, console->GetSettings()->GetControllerKeys(i))
 			));
 		}

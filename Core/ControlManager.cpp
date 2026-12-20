@@ -13,6 +13,7 @@
 #include "ArkanoidController.h"
 #include "OekaKidsTablet.h"
 #include "FourScore.h"
+#include "EightPlayerAdapter.h"
 #include "SnesController.h"
 #include "SnesMouse.h"
 #include "PowerPad.h"
@@ -134,6 +135,7 @@ shared_ptr<BaseControlDevice> ControlManager::CreateExpansionDevice(ExpansionPor
 		case ExpansionPortDevice::BandaiHyperShot: device.reset(new BandaiHyperShot(console, console->GetSettings()->GetControllerKeys(0))); break;
 		case ExpansionPortDevice::AsciiTurboFile: device.reset(new AsciiTurboFile(console)); break;
 		case ExpansionPortDevice::BattleBox: device.reset(new BattleBox(console)); break;
+		case ExpansionPortDevice::EightPlayerAdapter: device.reset(new EightPlayerAdapter(console)); break;
 
 		case ExpansionPortDevice::FourPlayerAdapter:
 		default: break;
@@ -159,16 +161,19 @@ void ControlManager::UpdateControlDevices()
 	ConsoleType consoleType = settings->GetConsoleType();
 	ExpansionPortDevice expansionDevice = settings->GetExpansionDevice();
 
-	if(consoleType != ConsoleType::Famicom) {
+	bool eightPlayerAdapter = expansionDevice == ExpansionPortDevice::EightPlayerAdapter;
+	if(consoleType != ConsoleType::Famicom && !eightPlayerAdapter) {
 		expansionDevice = ExpansionPortDevice::None;
 	} else if(expansionDevice != ExpansionPortDevice::FourPlayerAdapter) {
 		fourScore = false;
 	}
 
-	for(int i = 0; i < (fourScore ? 4 : 2); i++) {
-		shared_ptr<BaseControlDevice> device = CreateControllerDevice(GetControllerType(i), i, _console);
-		if(device) {
-			RegisterControlDevice(device);
+	if(!eightPlayerAdapter) {
+		for(int i = 0; i < (fourScore ? 4 : 2); i++) {
+			shared_ptr<BaseControlDevice> device = CreateControllerDevice(GetControllerType(i), i, _console);
+			if(device) {
+				RegisterControlDevice(device);
+			}
 		}
 	}
 
@@ -312,7 +317,7 @@ void ControlManager::StreamState(bool saving)
 	//Restore controllers that were being used at the time the snapshot was made
 	//This is particularely important to ensure proper sync during NetPlay
 	EmulationSettings* settings = _console->GetSettings();
-	ControllerType controllerTypes[4];
+	ControllerType controllerTypes[8];
 	NesModel nesModel;
 	ExpansionPortDevice expansionDevice;
 	ConsoleType consoleType;
@@ -326,19 +331,19 @@ void ControlManager::StreamState(bool saving)
 		hasFourScore = settings->CheckFlag(EmulationFlags::HasFourScore);
 		useNes101Hvc101Behavior = settings->CheckFlag(EmulationFlags::UseNes101Hvc101Behavior);
 		zapperDetectionRadius = settings->GetZapperDetectionRadius();
-		for(int i = 0; i < 4; i++) {
+		for(int i = 0; i < 8; i++) {
 			controllerTypes[i] = settings->GetControllerType(i);
 		}
 	}
 
-	ArrayInfo<ControllerType> types = { controllerTypes, 4 };
+	ArrayInfo<ControllerType> types = { controllerTypes, 8 };
 	Stream(nesModel, expansionDevice, consoleType, types, hasFourScore, useNes101Hvc101Behavior, zapperDetectionRadius, _lagCounter, _pollCounter);
 
 	if(!saving) {
 		settings->SetNesModel(nesModel);
 		settings->SetExpansionDevice(expansionDevice);
 		settings->SetConsoleType(consoleType);
-		for(int i = 0; i < 4; i++) {
+		for(int i = 0; i < 8; i++) {
 			settings->SetControllerType(i, controllerTypes[i]);
 		}
 

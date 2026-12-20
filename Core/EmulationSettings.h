@@ -283,6 +283,7 @@ enum class ExpansionPortDevice
 	BandaiHyperShot = 15,
 	AsciiTurboFile = 16,
 	BattleBox = 17,
+	EightPlayerAdapter = 18,
 };
 
 enum class VsInputType
@@ -480,8 +481,8 @@ private:
 
 	ConsoleType _consoleType = ConsoleType::Nes;
 	ExpansionPortDevice _expansionDevice = ExpansionPortDevice::None;
-	ControllerType _controllerTypes[4] = { ControllerType::None, ControllerType::None, ControllerType::None, ControllerType::None };
-	KeyMappingSet _controllerKeys[4] = { KeyMappingSet(), KeyMappingSet(), KeyMappingSet(), KeyMappingSet() };
+	ControllerType _controllerTypes[8] = { ControllerType::None, ControllerType::None, ControllerType::None, ControllerType::None, ControllerType::None, ControllerType::None, ControllerType::None, ControllerType::None };
+	KeyMappingSet _controllerKeys[8] = { KeyMappingSet(), KeyMappingSet(), KeyMappingSet(), KeyMappingSet(), KeyMappingSet(), KeyMappingSet(), KeyMappingSet(), KeyMappingSet() };
 	bool _needControllerUpdate = false;
 	uint32_t _zapperDetectionRadius = 0;
 	uint32_t _controllerDeadzoneSize = 2;

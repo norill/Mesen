@@ -41,10 +41,11 @@
 #define DEVICE_ASCIITURBOFILE     RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_NONE, 0)
 #define DEVICE_BATTLEBOX          RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_NONE, 1)
 #define DEVICE_FOURPLAYERADAPTER  RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_NONE, 2)
+#define DEVICE_EIGHTPLAYERADAPTER RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 9)
 
 static retro_log_printf_t logCallback = nullptr;
 retro_environment_t env_cb = nullptr;
-static unsigned _inputDevices[5] = { DEVICE_AUTO, DEVICE_AUTO, DEVICE_AUTO, DEVICE_AUTO, DEVICE_AUTO };
+static unsigned _inputDevices[8] = { DEVICE_AUTO, DEVICE_AUTO, DEVICE_AUTO, DEVICE_AUTO, DEVICE_AUTO, DEVICE_AUTO, DEVICE_AUTO, DEVICE_AUTO };
 static bool _hdPacksEnabled = false;
 static string _mesenVersion = "";
 static int32_t _saveStateSize = -1;
@@ -225,6 +226,7 @@ extern "C" {
 			{ "Exciting Boxing", DEVICE_EXCITINGBOXING },
 			{ "Family Trainer", DEVICE_FAMILYTRAINER },
 			{ "Four Player Adapter", DEVICE_FOURPLAYERADAPTER },
+			{ "Eight Player Adapter", DEVICE_EIGHTPLAYERADAPTER },
 			{ "Hori Track", DEVICE_HORITRACK },
 			{ "Konami Hypershot", DEVICE_KONAMIHYPERSHOT },
 			{ "Pachinko", DEVICE_PACHINKO },
@@ -233,12 +235,33 @@ extern "C" {
 			{ NULL, 0 },
 		};
 		
+		static constexpr struct retro_controller_description pads6[] = {
+			{ "Auto", RETRO_DEVICE_JOYPAD },
+			{ "Standard Controller", DEVICE_GAMEPAD },
+			{ NULL, 0 },
+		};
+
+		static constexpr struct retro_controller_description pads7[] = {
+			{ "Auto", RETRO_DEVICE_JOYPAD },
+			{ "Standard Controller", DEVICE_GAMEPAD },
+			{ NULL, 0 },
+		};
+
+		static constexpr struct retro_controller_description pads8[] = {
+			{ "Auto", RETRO_DEVICE_JOYPAD },
+			{ "Standard Controller", DEVICE_GAMEPAD },
+			{ NULL, 0 },
+		};
+
 		static constexpr struct retro_controller_info ports[] = {
 			{ pads1, 7 },
 			{ pads2, 7 },
 			{ pads3, 2 },
 			{ pads4, 2 },
-			{ pads5, 13 },
+			{ pads5, 14 },
+			{ pads6, 2 },
+			{ pads7, 2 },
+			{ pads8, 2 },
 			{ 0 },
 		};
 
@@ -668,6 +691,10 @@ extern "C" {
 		_console->GetSettings()->SetControllerKeys(1, getKeyBindings(1));
 		_console->GetSettings()->SetControllerKeys(2, getKeyBindings(2));
 		_console->GetSettings()->SetControllerKeys(3, getKeyBindings(3));
+		_console->GetSettings()->SetControllerKeys(4, getKeyBindings(4));
+		_console->GetSettings()->SetControllerKeys(5, getKeyBindings(5));
+		_console->GetSettings()->SetControllerKeys(6, getKeyBindings(6));
+		_console->GetSettings()->SetControllerKeys(7, getKeyBindings(7));
 
 		retro_system_av_info avInfo = {};
 		_console->GetVideoRenderer()->GetSystemAudioVideoInfo(avInfo);
@@ -875,12 +902,15 @@ extern "C" {
 						case ExpansionPortDevice::BattleBox: device = DEVICE_BATTLEBOX; break;
 						case ExpansionPortDevice::AsciiTurboFile: device = DEVICE_ASCIITURBOFILE; break;
 						case ExpansionPortDevice::FourPlayerAdapter: device = DEVICE_FOURPLAYERADAPTER; break;
+						case ExpansionPortDevice::EightPlayerAdapter: device = DEVICE_EIGHTPLAYERADAPTER; break;
 						default: return;
 					}
+				} else {
+					device = DEVICE_GAMEPAD;
 				}
 			}
 
-			if(device == DEVICE_GAMEPAD || device == DEVICE_SNESGAMEPAD) {
+			if(device == DEVICE_GAMEPAD || device == DEVICE_SNESGAMEPAD || device == DEVICE_EIGHTPLAYERADAPTER) {
 				addDesc(port, RETRO_DEVICE_ID_JOYPAD_LEFT, "D-Pad Left");
 				addDesc(port, RETRO_DEVICE_ID_JOYPAD_UP, "D-Pad Up");
 				addDesc(port, RETRO_DEVICE_ID_JOYPAD_DOWN, "D-Pad Down");
@@ -970,6 +1000,9 @@ extern "C" {
 		setupPlayerButtons(2);
 		setupPlayerButtons(3);
 		setupPlayerButtons(4);
+		setupPlayerButtons(5);
+		setupPlayerButtons(6);
+		setupPlayerButtons(7);
 
 		retro_input_descriptor end = { 0 };
 		desc.push_back(end);
@@ -1018,6 +1051,7 @@ extern "C" {
 						case DEVICE_ASCIITURBOFILE: type = ExpansionPortDevice::AsciiTurboFile; break;
 						case DEVICE_BATTLEBOX: type = ExpansionPortDevice::BattleBox; break;
 						case DEVICE_FOURPLAYERADAPTER: type = ExpansionPortDevice::FourPlayerAdapter; break;
+						case DEVICE_EIGHTPLAYERADAPTER: type = ExpansionPortDevice::EightPlayerAdapter; break;
 					}
 					_console->GetSettings()->SetExpansionDevice(type);
 				}
@@ -1025,7 +1059,11 @@ extern "C" {
 		}
 
 		bool hasFourScore = false;
-		bool isFamicom = (_console->GetSettings()->GetExpansionDevice() != ExpansionPortDevice::None || romInfo.System == GameSystem::Famicom || romInfo.System == GameSystem::FDS || romInfo.System == GameSystem::Dendy);
+		ExpansionPortDevice expansionDevice = _console->GetSettings()->GetExpansionDevice();
+		bool isFamicom = (expansionDevice != ExpansionPortDevice::None && expansionDevice != ExpansionPortDevice::EightPlayerAdapter) || romInfo.System == GameSystem::Famicom || romInfo.System == GameSystem::FDS || romInfo.System == GameSystem::Dendy;
+		if(expansionDevice == ExpansionPortDevice::EightPlayerAdapter) {
+			isFamicom = false;
+		}
 		if(isFamicom) {
 			_console->GetSettings()->SetConsoleType(ConsoleType::Famicom);
 			if(_console->GetSettings()->GetExpansionDevice() == ExpansionPortDevice::FourPlayerAdapter) {
@@ -1066,7 +1104,7 @@ extern "C" {
 
 	RETRO_API void retro_set_controller_port_device(unsigned port, unsigned device)
 	{
-		if(port < 5 && _inputDevices[port] != device) {
+		if(port < 8 && _inputDevices[port] != device) {
 			_inputDevices[port] = device;
 			update_core_controllers();
 			update_input_descriptors();
